@@ -6,7 +6,7 @@
 #include <algorithm>
 
 void erroreRelativo(double valoreAtteso, double incertezza) {
-      double erroreRelativo = incertezza/valoreAtteso
+      double erroreRelativo = incertezza/valoreAtteso;
       std::cout << "L'errore relativo di essa è Δx/x̄, quindi " << incertezza << "/" << valoreAtteso <<", ovvero " << erroreRelativo << "\n";
       std::cout << "L'errore percentuale è l'errore relativo * 100: " << erroreRelativo*100 << "%\n";
 }
