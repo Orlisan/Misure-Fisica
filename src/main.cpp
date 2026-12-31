@@ -50,7 +50,7 @@ std::string misura(double valoreAtteso, double incertezza) {
 }
 double calcolaErroreRelativo(double valoreAtteso, double incertezza) {
     if(valoreAtteso == 0) {
-        std::cout << "Il valore atteso è 0, l'errore relativo non è definito";
+        std::cout  << "Il valore atteso è 0, l'errore relativo non è definito";
         throw std::invalid_argument("Il valore atteso non può essere 0");
     }
     return incertezza/valoreAtteso;
@@ -71,6 +71,7 @@ void misuraDiretta() {
         while(true) {
             std::string misura;
             std::getline(std::cin,misura);
+            std::replace(misura.begin(), misura.end(), ',','.');
             misure.push_back(std::stod(misura));
         }
         }catch(const std::invalid_argument &e) {
@@ -79,7 +80,7 @@ void misuraDiretta() {
             }else if(std::size(misure) >10) {
                 std::cout << "Le misure inserite sono maggiori di 10,\nnon so come procedere";
             }else if(std::size(misure) <2) {
-                std::cout << "Il risultato della misurazione è:\n" << misura(misure[0], sensibilita);
+                std::cout << "Il risultato della misurazione è:\n" << misura(misure[0], sensibilita) << "\n"; 
                 erroreRelativo(misure[0], sensibilita);
             }else{
                 double media = 0;
