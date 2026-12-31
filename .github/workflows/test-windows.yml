@@ -1,0 +1,10 @@
+name: testwindows
+on: [workflow_dispatch]
+jobs:
+  TestSuWindows:
+    runs-on: windows-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash
+      - run: timeout 5s ./dist/windows/misurefisica.exe || [$? -eq 124]

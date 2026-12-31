@@ -1,0 +1,10 @@
+name: testmacos
+on: [workflow_dispatch]
+jobs:
+  TestSuWindows:
+    runs-on: macos-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash
+      - run: timeout 5s ./dist/macos/misurefisica || [$? -eq 124]

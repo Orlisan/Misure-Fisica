@@ -1,0 +1,20 @@
+name:  compileformacos
+on:  
+  push:  
+    branches: [main]
+permissions:
+  contents:   write 
+jobs:  
+  CompileForMacOS:  
+    runs-on: macos-latest
+    steps:  
+      - uses:  actions/checkout@v7
+      - run:  mkdir -p dist/macos
+      - run:  g++ -std=c++20 src/main.cpp -O2 -Wall -Wextra -o dist/macos/misurefisica
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Compiled for Macos (${GITHUB_SHA::7}) [skip ci]" || exit 0
+          git pull --rebase
+          git push origin main
