@@ -4,7 +4,47 @@
 #include <vector>
 #include <stdexcept>
 #include <algorithm>
+#include <cmath>
+#include <format>
+#include <iomanip>
+#include <sstream>
 
+bool arrotonda = true;
+
+
+double stprecision(double incertezza) {
+    std::stringstream str;
+    str << std::setprecision(1) << incertezza << std::defaultfloat;
+    return std::stod(str.str());
+}
+std::string replaceNotazione(std::string input) {
+    std::string output;
+    for(char c: input) {
+        if(c == '+') continue;
+        if(c == 'e') output += "*10^";
+        else output += c;
+    }
+    return output;
+}
+std::string incertezzaArr(double incertezza) {
+    return replaceNotazione(std::format("{}",stprecision(incertezza)));
+}
+int cifreDecimali(double numero) {
+    std::string cifre= std::format("{:f}", numero);
+    int indexVirgola = cifre.find('.');
+    if(indexVirgola == std::string::npos) return 0;
+    else return cifre.size()-1-indexVirgola;
+}
+std::string valoreAttesoArr(double valoreAtteso, double incertezza) {
+    std::stringstream str;
+    str << std::fixed << std::setprecision(cifreDecimali(stprecision(incertezza))) << valoreAtteso << std::defaultfloat;
+    return replaceNotazione(str.str());
+}
+std::string misura(double valoreAtteso, double incertezza) {
+    std::stringstream str;
+    str << "(" << valoreAttesoArr(valoreAtteso, incertezza) << " ± " << incertezzaArr(incertezza) << ")";
+    return str.str();
+}
 double calcolaErroreRelativo(double valoreAtteso, double incertezza) {
     if(valoreAtteso == 0) {
         std::cout << "Il valore atteso è 0, l'errore relativo non è definito";
@@ -14,7 +54,7 @@ double calcolaErroreRelativo(double valoreAtteso, double incertezza) {
 }
 void erroreRelativo(double valoreAtteso, double incertezza) {
     double erroreRelativo = calcolaErroreRelativo(valoreAtteso, incertezza);
-      std::cout << "L'errore relativo di essa è Δx/x̄, quindi " << incertezza << "/" << valoreAtteso <<", ovvero " << erroreRelativo << "\n";
+      std::cout << "L'errore relativo di essa è Δx/x̄, quindi " << incertezzaArr(incertezza) << "/" << valoreAttesoArr(valoreAtteso, incertezza) <<", ovvero " << erroreRelativo << "\n";
       std::cout << "L'errore percentuale è l'errore relativo * 100: " << erroreRelativo*100 << "%\n";
 }
 void misuraDiretta() {
@@ -36,7 +76,7 @@ void misuraDiretta() {
             }else if(std::size(misure) >10) {
                 std::cout << "Le misure inserite sono maggiori di 10,\nnon so come procedere";
             }else if(std::size(misure) <2) {
-                std::cout << "Il risultato della misurazione è:\n ("<< misure[0] <<" ± "<< sensibilita << ")\n";
+                std::cout << "Il risultato della misurazione è:\n ("/*<< adeguaAllIncertezza(misure[0], arrotondaIncertezza(sensibilita)) <<" ± "<< arrotondaIncertezza(sensibilita) << ")\n"*/ << misura(misure[0], sensibilita);
                 erroreRelativo(misure[0], sensibilita);
             }else{
                 double media = 0;
@@ -100,9 +140,8 @@ void misuraIndiretta() {
         << valoreAttesoB<<" ± "<<erroreAssolutoB<<") = (" << valoreAttesoTot<<" ± "<<erroreAssolutoTot<<")\n";
     }
 }
-int roundCifre = 1;
 int main(int argc, char *argv[]) {
-    
+    if(argc > 0 && argv[1] == "--noround") arrotonda = false; 
     std::cout << "Vuoi una misura diretta o indiretta? \nRispondi con 'diretta' o 'indiretta'\n";
     std::string risposta;
     std::cin >> risposta;
