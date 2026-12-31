@@ -21,7 +21,8 @@ void misuraDiretta() {
     std::cout <<"Inserisci la sensibilita dello strumento\n";
         double sensibilita;
         std::cin >> sensibilita;
-        std::cout << "Ottimo! adesso inserisci il valore, o i valori, che vuoi misurare,\nnel caso di misure ripetute, inseriscile una ad una premendo invio ogni volta, \npoi premi invio 2 volte\n";
+        std::cout 
+        std::cin.ignore(1000,'\n');<< "Ottimo! adesso inserisci il valore, o i valori, che vuoi misurare,\nnel caso di misure ripetute, inseriscile una ad una premendo invio ogni volta, \npoi premi invio 2 volte\n";
         std::vector<double> misure;
         try{
         while(true) {
@@ -92,6 +93,11 @@ void misuraIndiretta() {
         double erroreAssolutoTot = (calcolaErroreRelativo(valoreAttesoA, erroreAssolutoA)+calcolaErroreRelativo(valoreAttesoB,erroreAssolutoB))*valoreAttesoTot;
         std::cout << "("<<valoreAttesoA<<" ± "<<erroreAssolutoA<<") * ("
         << valoreAttesoB<<" ± "<<erroreAssolutoB<<") = (" << valoreAttesoTot<<" ± "<<erroreAssolutoTot<<")\n";
+    } else if(operazione == "/" || operazione == "divisione") {
+        double valoreAttesoTot = valoreAttesoA/valoreAttesoB;
+        double erroreAssolutoTot = (calcolaErroreRelativo(valoreAttesoA, erroreAssolutoA)+calcolaErroreRelativo(valoreAttesoB,erroreAssolutoB))*valoreAttesoTot;
+        std::cout << "("<<valoreAttesoA<<" ± "<<erroreAssolutoA<<") / ("
+        << valoreAttesoB<<" ± "<<erroreAssolutoB<<") = (" << valoreAttesoTot<<" ± "<<erroreAssolutoTot<<")\n";
     }
 }
 int roundCifre = 1;
@@ -114,7 +120,7 @@ int main(int argc, char *argv[]) {
     std::string continuare;
     std::cin >> continuare;
     if(continuare == "Si" || continuare == "Sì" || continuare == "si" || continuare == "sì") {
-        main();
+        main(argc, argv);
     }
     return 0;
 }
