@@ -1,7 +1,7 @@
 name: testmacos
 on: [workflow_dispatch]
 jobs:
-  TestSuWindows:
+  TestSuMacOS:
     runs-on: macos-latest
     timeout-minutes: 2
     steps:
