@@ -7,4 +7,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - shell: bash
-      - run: timeout 5s ./dist/macos/misurefisica || [$? -eq 124]
+      - run: perl -e 'alarm 5; exec @ARGV' ./dist/macos/misurefisica || [ $? -eq 142 ]
