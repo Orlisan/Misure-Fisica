@@ -26,14 +26,17 @@ std::string replaceNotazione(std::string input) {
     }
     return output;
 }
+std::string replaceNotazione(double input) {
+    return replaceNotazione(std::format("{}", input));
+}
 std::string incertezzaArr(double incertezza) {
-    return replaceNotazione(std::format("{}",stprecision(incertezza)));
+    return replaceNotazione(stprecision(incertezza));
 }
 int cifreDecimali(double numero) {
-    std::string cifre= std::format("{:f}", numero);
-    int indexVirgola = cifre.find('.');
-    if(indexVirgola == std::string::npos) return 0;
-    else return cifre.size()-1-indexVirgola;
+    std::string cifre= std::format("{:.15f}", numero);
+    cifre.erase(cifre.find_last_not_of('0')+1);
+    int indexVirgola = cifre.find('.'); 
+    return cifre.size()-1-indexVirgola;
 }
 std::string valoreAttesoArr(double valoreAtteso, double incertezza) {
     std::stringstream str;
@@ -54,7 +57,7 @@ double calcolaErroreRelativo(double valoreAtteso, double incertezza) {
 }
 void erroreRelativo(double valoreAtteso, double incertezza) {
     double erroreRelativo = calcolaErroreRelativo(valoreAtteso, incertezza);
-      std::cout << "L'errore relativo di essa è Δx/x̄, quindi " << incertezzaArr(incertezza) << "/" << valoreAttesoArr(valoreAtteso, incertezza) <<", ovvero " << erroreRelativo << "\n";
+      std::cout << "L'errore relativo di essa è Δx/x̄, quindi " << incertezzaArr(incertezza) << "/" << valoreAttesoArr(valoreAtteso, incertezza) <<", ovvero " << replaceNotazione(erroreRelativo) << "\n";
       std::cout << "L'errore percentuale è l'errore relativo * 100: " << erroreRelativo*100 << "%\n";
 }
 void misuraDiretta() {
@@ -76,7 +79,7 @@ void misuraDiretta() {
             }else if(std::size(misure) >10) {
                 std::cout << "Le misure inserite sono maggiori di 10,\nnon so come procedere";
             }else if(std::size(misure) <2) {
-                std::cout << "Il risultato della misurazione è:\n ("/*<< adeguaAllIncertezza(misure[0], arrotondaIncertezza(sensibilita)) <<" ± "<< arrotondaIncertezza(sensibilita) << ")\n"*/ << misura(misure[0], sensibilita);
+                std::cout << "Il risultato della misurazione è:\n" << misura(misure[0], sensibilita);
                 erroreRelativo(misure[0], sensibilita);
             }else{
                 double media = 0;
@@ -89,9 +92,9 @@ void misuraDiretta() {
                 }
                 media /= std::size(misure);
                 double semidispersione = (maxValore-minValore)/2;
-                std::cout << "Usiamo la più grande fra la semidispersione " << semidispersione << "\ne la sensibilità " << sensibilita << "\n il valore atteso è "<<media<<"\n";
+                std::cout << "Usiamo la più grande fra la semidispersione " << replaceNotazione(semidispersione) << "\ne la sensibilità " << replaceNotazione(sensibilita) << "\n il valore atteso è "<<replaceNotazione(media)<<"\n";
                 double erroreAssoluto = std::max(semidispersione,sensibilita);
-                std::cout << "Il risultato della misura è ("<< media << " ± " << erroreAssoluto << "\n";
+                std::cout << "Il risultato della misura è "<< misura(media, erroreAssoluto) << "\n";
                 erroreRelativo(media, erroreAssoluto);
             }
         }
@@ -121,23 +124,23 @@ void misuraIndiretta() {
     if(operazione == "+" || operazione == "addizione") {
         double valoreAttesoTot = valoreAttesoA+valoreAttesoB;
         double erroreAssolutoTot = erroreAssolutoA+erroreAssolutoB;
-        std::cout << "("<<valoreAttesoA<<" ± "<<erroreAssolutoA<<") + ("
-        << valoreAttesoB<<" ± "<<erroreAssolutoB<<") = (" << valoreAttesoTot<<" ± "<<erroreAssolutoTot<<")\n";
+        std::cout << misura(valoreAttesoA, erroreAssolutoA)<<" + ("
+        << misura(valoreAttesoB, erroreAssolutoB)<<") = (" << misura(valoreAttesoTot, erroreAssolutoTot)<<")\n";
     } else if(operazione == "-" || operazione == "sottrazione") {
         double valoreAttesoTot = valoreAttesoA-valoreAttesoB;
         double erroreAssolutoTot = erroreAssolutoA+erroreAssolutoB;
-        std::cout << "("<<valoreAttesoA<<" ± "<<erroreAssolutoA<<") - ("
-        << valoreAttesoB<<" ± "<<erroreAssolutoB<<") = (" << valoreAttesoTot<<" ± "<<erroreAssolutoTot<<")\n";
+        std::cout << "("<<misura(valoreAttesoA, erroreAssolutoA)<<") - ("
+        << misura(valoreAttesoB, erroreAssolutoB)<<") = (" << misura(valoreAttesoTot, erroreAssolutoTot)<<")\n";
     } else if(operazione == "*" || operazione == "moltiplicazione") {
         double valoreAttesoTot = valoreAttesoA*valoreAttesoB;
         double erroreAssolutoTot = (calcolaErroreRelativo(valoreAttesoA, erroreAssolutoA)+calcolaErroreRelativo(valoreAttesoB,erroreAssolutoB))*valoreAttesoTot;
-        std::cout << "("<<valoreAttesoA<<" ± "<<erroreAssolutoA<<") * ("
-        << valoreAttesoB<<" ± "<<erroreAssolutoB<<") = (" << valoreAttesoTot<<" ± "<<erroreAssolutoTot<<")\n";
+        std::cout << "("<<misura(valoreAttesoA, erroreAssolutoA)<<") * ("
+        << misura(valoreAttesoB, erroreAssolutoB)<<") = (" << misura(valoreAttesoTot, erroreAssolutoTot)<<")\n";
     } else if(operazione == "/" || operazione == "divisione") {
         double valoreAttesoTot = valoreAttesoA/valoreAttesoB;
         double erroreAssolutoTot = (calcolaErroreRelativo(valoreAttesoA, erroreAssolutoA)+calcolaErroreRelativo(valoreAttesoB,erroreAssolutoB))*valoreAttesoTot;
-        std::cout << "("<<valoreAttesoA<<" ± "<<erroreAssolutoA<<") / ("
-        << valoreAttesoB<<" ± "<<erroreAssolutoB<<") = (" << valoreAttesoTot<<" ± "<<erroreAssolutoTot<<")\n";
+        std::cout << "("<<misura(valoreAttesoA, erroreAssolutoA)<<") / ("
+        << misura(valoreAttesoB, erroreAssolutoB)<<") = (" << misura(valoreAttesoTot, erroreAssolutoTot)<<")\n";
     }
 }
 int main(int argc, char *argv[]) {
