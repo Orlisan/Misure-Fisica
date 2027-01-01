@@ -76,7 +76,6 @@ double ottieniDouble() {
 void misuraDiretta() {
     std::cout <<"Inserisci la sensibilita dello strumento\n";
         double sensibilita = ottieniDouble();
-        std::cin.ignore(1000, '\n');
         std::cout << "Ottimo! adesso inserisci il valore, o i valori, che vuoi misurare,\nnel caso di misure ripetute, inseriscile una ad una premendo invio ogni volta, \npoi premi invio 2 volte\n";
         std::vector<double> misure;
         try{
@@ -149,7 +148,7 @@ void misuraIndiretta() {
 }
 int main(int argc, char *argv[]) {
     using namespace std::string_literals;
-    if(argc > 0 && argv[1] == "--noround"s) {
+    if(argc > 1 && argv[1] == "--noround"s) {
         arrotonda = false;
         std::cout <<"In questa sessione non verranno eseguite arrotondamenti\n";
     }; 
