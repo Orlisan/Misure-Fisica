@@ -8,10 +8,18 @@
 #include <format>
 #include <iomanip>
 #include <sstream>
-
+#include <cstdlib>
 bool arrotonda = true;
 
-
+void run();
+void rerun() {
+    std::cout << "Vuoi fare un altra misura? (Si/No)\n";
+    std::string continuare;
+    std::cin >> continuare;
+    if(continuare == "Si" || continuare == "Sì" || continuare == "si" || continuare == "sì") {
+            run();
+    }else std::exit(0);
+}
 double stprecision(double incertezza) {
     std::stringstream str;
     str << std::setprecision(1) << incertezza << std::defaultfloat;
@@ -52,8 +60,8 @@ std::string misura(double valoreAtteso, double incertezza) {
 }
 double calcolaErroreRelativo(double valoreAtteso, double incertezza) {
     if(valoreAtteso == 0) {
-        std::cout  << "Il valore atteso è 0, l'errore relativo non è definito";
-        throw std::invalid_argument("Il valore atteso non può essere 0");
+        std::cout  << "Il valore atteso è 0, l'errore relativo non è definito\n";
+        rerun();
     }
     return incertezza/valoreAtteso;
 }
@@ -70,6 +78,7 @@ double ottieniDouble() {
         return std::stod(datoString);
     }catch(std::invalid_argument &e) {
         std::cout << "Valore invalido!\n";
+        rerun();
     }
     return 0;
 }
@@ -146,13 +155,7 @@ void misuraIndiretta() {
         << misura(valoreAttesoB, erroreAssolutoB)<<" = " << misura(valoreAttesoTot, erroreAssolutoTot)<<"\n";
     }
 }
-int main(int argc, char *argv[]) {
-    using namespace std::string_literals;
-    if(argc > 1 && argv[1] == "--noround"s) {
-        arrotonda = false;
-        std::cout <<"In questa sessione non verranno eseguite arrotondamenti\n";
-    }; 
-    while(true) {
+void run() {
     std::cout << "Vuoi una misura diretta o indiretta? \nRispondi con 'diretta' o 'indiretta'\n";
     std::string risposta;
     std::cin >> risposta;
@@ -166,12 +169,14 @@ int main(int argc, char *argv[]) {
     }else if(r == 1) {
         misuraIndiretta();
     }
-    std::cout << "Vuoi fare un altra misura? (Si/No)\n";
-    std::string continuare;
-    std::cin >> continuare;
-        if(continuare != "Si" && continuare != "Sì" && continuare != "si" && continuare != "sì") {
-            break;
-        }
-    }
+    rerun();
+}
+int main(int argc, char *argv[]) {
+    using namespace std::string_literals;
+    if(argc > 1 && argv[1] == "--noround"s) {
+        arrotonda = false;
+        std::cout <<"In questa sessione non verranno eseguite arrotondamenti\n";
+    }; 
+    run();
     return 0;
 }
